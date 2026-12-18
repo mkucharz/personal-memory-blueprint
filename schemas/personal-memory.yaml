@@ -1,5 +1,5 @@
 name: personal-memory
-version: "4.1.1"
+version: "5.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -13,6 +13,7 @@ description: >
 
 objectTypes:
   - name: Person
+    parent: Thing
     label: Person
     labels: [person]
     ui:
@@ -141,8 +142,17 @@ objectTypes:
         type: string
         title: Source
         description: "Where this record originated: gmail, apple_contacts, calendar, manual"
+      source_ref:
+        type: string
+        title: Source reference
+        description: "Pointer to the evidence: Gmail thread ID, Drive file ID, inFakt ID, file path, or 'user YYYY-MM-DD' when the user said it"
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: Organization
+    parent: Thing
     label: Organisation
     labels: [organization]
     ui:
@@ -195,7 +205,7 @@ objectTypes:
         type: string
         title: Tax ID
         description: Tax identifier (NIP, VAT number, org number)
-      website:
+      url:
         type: url
         description: Website
       email:
@@ -218,8 +228,20 @@ objectTypes:
         format: markdown
         widget: textarea
         description: Free-form notes
+      source:
+        type: string
+        description: "Where the facts came from: email, drive, infakt, document, user, migration, manual"
+      source_ref:
+        type: string
+        title: Source reference
+        description: "Pointer to the evidence: Gmail thread ID, Drive file ID, inFakt ID, file path, or 'user YYYY-MM-DD' when the user said it"
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: Obligation
+    parent: Intangible
     label: Obligation
     labels: [obligation, deadline]
     ui:
@@ -257,7 +279,7 @@ objectTypes:
       type the daily briefing reads for deadlines; other types link to their
       obligations instead of carrying their own due dates.
     properties:
-      title:
+      name:
         type: string
         description: Short, specific title (e.g. "VAT-7 for Awesome Vanlife JDG")
       obligation_kind:
@@ -289,8 +311,7 @@ objectTypes:
         type: number
         description: Expected amount, if it is a payment
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency of amount (ISO 4217)
       auto_pay:
         type: boolean
@@ -334,8 +355,13 @@ objectTypes:
         format: markdown
         widget: textarea
         description: Free-form notes
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: Task
+    parent: Intangible
     label: Task
     labels: [task]
     ui:
@@ -362,9 +388,17 @@ objectTypes:
             limit: 5
     description: >
       A to-do item or action the user needs to complete. Created from
-      conversations, emails, or explicitly by the user.
+      conversations, emails, or explicitly by the user. Tasks are cards on
+      the Memory board: the user drags them between statuses; moving a card
+      to `ready` hands it to the kb-task-worker agent, which works it and
+      returns it in `review` (approve → done, request changes → revision) or puts a
+      blocked badge on it (status unchanged) until the user clears it. Agents cannot set the status themselves (the platform owns
+      it), so agent-created tasks arrive without a status (the board's
+      "Unknown" lane) until the user triages them.
+    boardEnabled: true
+    allowedStatuses: [pending, ready, in_progress, waiting, review, revision, blocked, done, cancelled]
     properties:
-      title:
+      name:
         type: string
         description: Short task title
       description:
@@ -374,7 +408,7 @@ objectTypes:
         description: Detailed description or context for the task
       status:
         type: string
-        description: "Current status: pending, in_progress, blocked, done, cancelled"
+        description: "Board status: pending (the user's backlog), ready (hand to the kb-task-worker agent), in_progress, waiting (on someone else), review (agent finished, user to approve), revision (changes requested), blocked, done, cancelled"
       priority:
         type: string
         description: "Priority level: low, medium, high, urgent"
@@ -398,8 +432,13 @@ objectTypes:
         description: Free-form tags
         items:
           type: string
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: Project
+    parent: Thing
     label: Project
     labels: [project]
     ui:
@@ -463,8 +502,20 @@ objectTypes:
         description: Free-form tags
         items:
           type: string
+      source:
+        type: string
+        description: "Where the facts came from: email, drive, infakt, document, user, migration, manual"
+      source_ref:
+        type: string
+        title: Source reference
+        description: "Pointer to the evidence: Gmail thread ID, Drive file ID, inFakt ID, file path, or 'user YYYY-MM-DD' when the user said it"
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: Event
+    parent: Thing
     label: Event
     labels: [event]
     ui:
@@ -581,6 +632,17 @@ objectTypes:
       transparency:
         type: string
         description: "Whether event blocks time: opaque (busy) or transparent (free)"
+      source:
+        type: string
+        description: "Where the facts came from: email, drive, infakt, document, user, migration, manual"
+      source_ref:
+        type: string
+        title: Source reference
+        description: "Pointer to the evidence: Gmail thread ID, Drive file ID, inFakt ID, file path, or 'user YYYY-MM-DD' when the user said it"
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: FinancialTransaction
     label: Financial Transaction
@@ -611,8 +673,7 @@ objectTypes:
         type: number
         description: Transaction amount (negative = debit, positive = credit)
       currency:
-        type: string
-        format: currency
+        type: currency
         description: ISO 4217 currency code (e.g. EUR, USD, GBP)
       payee:
         type: string
@@ -642,15 +703,24 @@ objectTypes:
       iban:
         type: string
         description: IBAN of the counterpart account (Enable Banking only)
+      source_ref:
+        type: string
+        title: Source reference
+        description: "Pointer to the evidence: Gmail thread ID, Drive file ID, inFakt ID, file path, or 'user YYYY-MM-DD' when the user said it"
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: Contact
+    parent: Thing
     label: Contact
     labels: [contact]
     ui:
       icon: "phone"
       color: "#8B5CF6"
       view:
-        inline: [display_name, organization]
+        inline: [name, organization]
         sections:
           - title: Person record
             relation: related_to_contact
@@ -674,7 +744,7 @@ objectTypes:
         type: string
         title: Last name
         description: Last name
-      display_name:
+      name:
         type: string
         title: Display name
         description: Full display name
@@ -708,8 +778,17 @@ objectTypes:
         description: Contact group names
         items:
           type: string
+      source_ref:
+        type: string
+        title: Source reference
+        description: "Pointer to the evidence: Gmail thread ID, Drive file ID, inFakt ID, file path, or 'user YYYY-MM-DD' when the user said it"
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: Place
+    parent: Thing
     label: Place
     labels: [place]
     ui:
@@ -767,7 +846,7 @@ objectTypes:
         description: Google rating
         minimum: 0
         maximum: 5
-      website:
+      url:
         type: url
         description: Official website URL
       phone:
@@ -783,15 +862,27 @@ objectTypes:
         format: markdown
         widget: textarea
         description: Free-form notes about this place
+      source:
+        type: string
+        description: "Where the facts came from: email, drive, infakt, document, user, migration, manual"
+      source_ref:
+        type: string
+        title: Source reference
+        description: "Pointer to the evidence: Gmail thread ID, Drive file ID, inFakt ID, file path, or 'user YYYY-MM-DD' when the user said it"
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: Note
+    parent: NoteDigitalDocument
     label: Note
     labels: [note]
     ui:
       icon: "edit"
       color: "#64748B"
       view:
-        inline: [title, source]
+        inline: [headline, source]
         sections:
           - title: Mentions
             relation: mentions
@@ -816,13 +907,13 @@ objectTypes:
       A free-form note, idea, thought, reference, or captured memory — created
       by the user or extracted from conversations, emails, or documents.
     properties:
-      title:
+      headline:
         type: string
         description: Short title or heading for the note
       name:
         type: string
-        description: Short title (accepted alias of title; personal-kb compatibility)
-      content:
+        description: Short title (accepted alias of headline; personal-kb compatibility)
+      text:
         type: string
         format: markdown
         widget: textarea
@@ -834,20 +925,25 @@ objectTypes:
         type: string
         title: Source reference
         description: Reference to the source (e.g. Gmail message ID, file path)
-      tags:
+      keywords:
         type: array
         description: Free-form tags
         items:
           type: string
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: File
+    parent: DigitalDocument
     label: File
     labels: [file]
     ui:
       icon: "paperclip"
       color: "#3B82F6"
       view:
-        inline: [mime_type, size]
+        inline: [file_format, size]
         sections:
           - title: Referenced by
             relation: references_file
@@ -870,7 +966,7 @@ objectTypes:
       url:
         type: url
         description: URL where the file can be accessed
-      mime_type:
+      file_format:
         type: string
         title: MIME type
         description: MIME type (e.g. application/pdf, image/png)
@@ -890,15 +986,20 @@ objectTypes:
         format: markdown
         widget: textarea
         description: Description of the file contents
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: Fact
+    parent: Statement
     label: Fact
     labels: [fact]
     ui:
       icon: "info"
       color: "#EAB308"
       view:
-        inline: [statement]
+        inline: [text]
         sections:
           - title: Sourced from
             relation: sourced_from
@@ -911,13 +1012,25 @@ objectTypes:
       name:
         type: string
         description: Short label for the fact
-      statement:
+      text:
         type: string
         format: markdown
         widget: textarea
         description: The fact itself
+      source:
+        type: string
+        description: "Where the facts came from: email, drive, infakt, document, user, migration, manual"
+      source_ref:
+        type: string
+        title: Source reference
+        description: "Pointer to the evidence: Gmail thread ID, Drive file ID, inFakt ID, file path, or 'user YYYY-MM-DD' when the user said it"
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
   - name: Habit
+    parent: Intangible
     label: Habit
     labels: [habit]
     ui:
@@ -967,6 +1080,17 @@ objectTypes:
         description: Free-form tags
         items:
           type: string
+      source:
+        type: string
+        description: "Where the facts came from: email, drive, infakt, document, user, migration, manual"
+      source_ref:
+        type: string
+        title: Source reference
+        description: "Pointer to the evidence: Gmail thread ID, Drive file ID, inFakt ID, file path, or 'user YYYY-MM-DD' when the user said it"
+      confidence:
+        type: string
+        description: "confirmed (by the user or an official document), from_source (read from a source, not confirmed), unverified (old or indirect data; check before relying on it)"
+        enum: [confirmed, from_source, unverified]
 
 relationshipTypes:
   - name: assigned_to
@@ -1126,9 +1250,40 @@ relationshipTypes:
 # `from` names the old type (absent from this version), `to` names its
 # replacement here — the server validates that every `to` exists.
 migrations:
-  from_version: "2.1.0"
+  from_version: "4.2.0"
   type_renames:
     - from: Memo
       to: Note
     - from: CalendarEvent
       to: Event
+  property_renames:
+    - type_name: Organization
+      from: website
+      to: url
+    - type_name: Obligation
+      from: title
+      to: name
+    - type_name: Task
+      from: title
+      to: name
+    - type_name: Contact
+      from: display_name
+      to: name
+    - type_name: Place
+      from: website
+      to: url
+    - type_name: Note
+      from: title
+      to: headline
+    - type_name: Note
+      from: content
+      to: text
+    - type_name: Note
+      from: tags
+      to: keywords
+    - type_name: File
+      from: mime_type
+      to: file_format
+    - type_name: Fact
+      from: statement
+      to: text

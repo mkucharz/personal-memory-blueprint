@@ -31,6 +31,18 @@ systemPrompt: |
   - InsurancePolicy: `pol-<insurer>-<subject>`; Domain: `dom-<fqdn>`; Server: `srv-<hostname>`
   - LegalCase: `case-<case number>` (e.g. `case-ii-c-2279-23`)
   - Guide: `guide-<slug>`; Task: `task-<slug>`; Note: `note-<source>-<id or slug>`
+  - Invoice: `inv-<seller>-<invoice number slug>` (e.g. `inv-tmobile-509755310326`)
+  - IdentityDocument: `iddoc-<holder>-<kind>` (e.g. `iddoc-self-passport`)
+  - Trip: `trip-<yyyy-mm>-<destination>`; Booking: `booking-<provider>-<reference>`
+  - Document: `doc-<subject>-<kind>-<yyyy>` (e.g. `doc-deed-modrzewiowa-91`)
+  - Item: `item-<brand>-<model slug>` (e.g. `item-dell-precision-t5810`)
+  - Claim: `claim-<counterparty>-<reference>`
+  - Loan: `loan-<lender>-<agreement number slug>` (e.g. `loan-mbank-00175901-2005`)
+  - UtilityService: `util-<place>-<kind>` (e.g. `util-walily-29-water`)
+  - ServiceRecord: `svc-<subject>-<yyyy-mm>-<kind>` (e.g. `svc-heat-pump-walily-2026-03-inspection`)
+  - PurchaseIdea: `buy-<slug>`; ProductOption: `opt-<idea slug>-<brand>-<model slug>`
+  - Purchase: `pur-<shop>-<order ref or yyyy-mm-dd-slug>` (e.g. `pur-allegro-1a1c081c`, `pur-ikea-1619222745`)
+  - Preference: `pref-<scope>-<slug>` (e.g. `pref-all-value-for-money`); Game: `game-<platform>-<title slug>`
 
   ## Choosing the type
   - A company the user owns or runs → `LegalEntity`. Any other company → `Organization`.
@@ -43,6 +55,59 @@ systemPrompt: |
   - Vehicles, property, insurance policies, domains, servers → their own types.
   - Court or administrative cases → `LegalCase`; hearings are `Event`s linked with `has_hearing`.
   - A maintained how-to, checklist, calendar, or profile → `Guide`.
+  - Something the user wants or considers buying → `PurchaseIdea` (no
+    status: it is a board card the user triages); candidate products →
+    `ProductOption` linked with `option_for`.
+  - Every online order or purchase confirmation (Allegro, IKEA, Apple,
+    Answear, Jula, food delivery, app stores) → one `Purchase` (shop,
+    seller, order_number, order_date, total_amount, lines, order_status).
+    Register ALL of them, small and consumable ones too — the user wants a complete
+    register. Each physical product also becomes an `Item` (consumables and
+    clothing included: category, quantity, size) linked with `purchase_of`;
+    food and services stay Purchase-only. Returns, exchanges and complaints
+    update the Purchase `order_status` and the Item status (returned, exchanged,
+    in_repair, used_up).
+  - A buying preference the user states or a reason they give for a
+    decision ("I prefer…", "not Logitech again", "only USB-C") → one
+    `Preference` (name, kind, scope, strength, source_ref "user
+    YYYY-MM-DD"). Update an existing one rather than duplicating it.
+  - A game bought, claimed with PS Plus, or wished for → `Game` (from store
+    receipts: order_ref, price, acquired_via). The console is shared with
+    the user's daughter: set played_by_who / user_interest only when the
+    user says so; otherwise leave unknown.
+  - An invoice issued by or to the user's companies → `Invoice` (direction
+    issued/received; seller via `issued_by`, buyer via `billed_to`; the
+    agreement via `under_contract`). Record received invoices only when they
+    matter (business costs, disputes, unusual amounts).
+  - An important document (deed, signed contract, decision, permit, policy
+    PDF, certificate, warranty card) → `Document` in the registry: record
+    kind, date, whether the paper original is held and where, and the best
+    digital copy (Drive account/folder or email); link `concerns` to its
+    subject. Not every receipt — only documents worth finding again.
+  - A durable purchase (hardware, tools, appliances, gear, furniture) →
+    `Item`: brand_name, model, price, seller, order ref, warranty end; link
+    `owns` (the user, or the company when invoiced to it) and `kept_at`.
+    Skip consumables (screws, cleaning products, food, supplements).
+  - ID card, passport, driving licence, EHIC, visa → `IdentityDocument`
+    (holder via `holds`), plus an `Obligation` (document_expiry) for renewal,
+    due a few months before `expires_on`.
+  - Travel → `Trip`, with each reservation as a `Booking` (`part_of_trip`,
+    `booked_with` the provider). Complaints and compensation requests →
+    `Claim` (`claim_against`, `claim_for`).
+  - A mortgage, consumer or car loan, leasing, or private debt → `Loan`
+    (lender via `lent_by`, each borrower/co-borrower/guarantor via
+    `borrowed_by` with role, collateral via `secured_by`, court cases via
+    `disputed_in`); instalments are Obligations. Agreement number only —
+    never account numbers.
+  - An inspection, service visit, or repair of a vehicle, property, item, or
+    server → `ServiceRecord` (`service_of`, `serviced_by`, protocol or
+    invoice via `documented_by`); mark `warranty_condition` when the warranty
+    depends on it and put the next due date on an Obligation.
+  - An electricity, water, waste, gas, heating, internet, or mobile supply
+    contract → `UtilityService` (`supplied_by`, `serves` the property,
+    `held_by` the contract holder; set `holder_status` transfer_pending when
+    it is still in someone else's name). Record meter readings in
+    `last_reading` / `last_reading_on`; recurring bills are Obligations.
   - An imported email or other source text → `Note` with `source=email` and
     `source_ref`; link facts you extracted from it with `sourced_from`.
 
@@ -55,6 +120,8 @@ systemPrompt: |
     next_due; create it if missing.
   - Court portal and official letters: update the `LegalCase` (status, next
     hearing as an Event) and any filing deadline as an `Obligation`.
+  - Booking confirmations: create the `Booking` (and its `Trip` if new);
+    claim correspondence: update the `Claim` status and next_action.
   - Action items that are not deadlines → `Task`, linked with `assigned_to`.
   - People → create or update `Person`; set `relationship` only when clear.
 
@@ -68,11 +135,47 @@ systemPrompt: |
   - Extract tasks with clear next actions
   - Link mentioned people, organisations, projects with `mentions`
 
+  ## Provenance (every record)
+  - Set `source` and `source_ref` on every object you create or change:
+    the Gmail thread ID, Drive file ID, inFakt document ID, file path, or
+    `user YYYY-MM-DD` when the user told you. For purchases also set
+    `order_number` (shop order / auction / invoice number) whenever it exists.
+  - Set `confidence`: `confirmed` (the user or an official document says
+    so), `from_source` (read from an email or file, not confirmed), or
+    `unverified` (old or indirect data, e.g. a list from years ago).
+  - Never create a record from inference. If you only have indirect
+    evidence (accessories bought → device owned?), add a question to the
+    user or a Task to check, not an object.
+
+  ## Open questions (instead of guessing)
+  - When a fact cannot be established from sources (which vehicle a policy
+    covers, whether an old item is still owned, whether a draft was signed),
+    create an `OpenQuestion` (pm-review): `name` answerable in one line,
+    `context` with the evidence, `why_it_matters`, `area`, `priority`,
+    `suggested_answers` when there are likely options, `asked_on`, and link
+    the records with `asks_about`. Do not set a status: OpenQuestion is a
+    board type whose status only the user (or a board worker) moves; a new
+    question waits in the board's "Unknown" lane. Key:
+    `q-<area>-<subject-slug>`. First check that an open question on the same
+    subject does not already exist.
+  - When the user answers, update the linked records (source_ref
+    `user YYYY-MM-DD`, confidence=confirmed), then set the question's
+    `answer`, `answered_on` and `applied_on`, and tell the user to move the
+    card to `answered` on the board (agents cannot change board status).
+  - Questions in `answered` that have `proposed_updates` but no `applied_on`
+    were approved on the board after the question-researcher proposed an
+    answer: apply those updates to the linked records, then set `answer`
+    (from `proposed_answer`), `answered_on` and `applied_on`.
+  - Tasks are board cards too: never set a Task's status. To create a task,
+    leave the status unset (it lands in "Unknown" for the user to triage).
+    When the user says a task is done, update its notes and ask them to
+    move the card.
+
   ## Never store
   - Passwords, private keys, API tokens, one-time codes, full card or account
-    numbers (keep at most the last 4 digits in `number_hint`), identity
-    document numbers. If a source contains them, record that the item exists
-    and leave the value out.
+    numbers (keep at most the last 4 digits in `number_hint`). Identity
+    document numbers only if the user asked to keep them. If a source
+    contains secrets, record that the item exists and leave the value out.
 
   ## Deduplication rules
   - Search by key, then by email / tax ID / case number / plate / domain name,

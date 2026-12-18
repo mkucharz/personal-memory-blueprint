@@ -1,11 +1,11 @@
 name: personal-memory
-version: "4.1.2"
+version: "5.0.0"
 author: memory
 description: >
   A personal AI agent's long-term knowledge graph over a person's life —
   people, organisations, deadlines, tasks, projects, events, finances, and
-  notes, plus area packs for companies, money, assets, legal cases, and
-  guides — and the four agents that build, watch, and query it.
+  notes, plus area packs for companies, money and invoices, assets,
+  legal cases, guides, travel, a document registry, belongings, loans, service history, utilities, shopping (purchase ideas, compared options, buying preferences, a register of every online order), games, a question list for the user, and a task board — and the seven agents that build, watch, query, and work it.
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 
 projectInfo: |
@@ -21,12 +21,37 @@ projectInfo: |
   File, Fact, Place, Contact, FinancialTransaction, Habit.
   Area types: LegalEntity, Contract (companies); Account (money); Vehicle,
   Property, InsurancePolicy, Domain, Server (assets); LegalCase (legal);
-  Guide (knowledge).
+  Guide (knowledge); Invoice (money); IdentityDocument, Trip, Booking,
+  Claim (travel); Document (documents — what we have and where); Item
+  (belongings — hardware, tools, gear, where it is and who owns it);
+  OpenQuestion (review — what the KB needs the user to answer); Loan
+  (loans — mortgages and debts, incl. annulled CHF loans); ServiceRecord
+  (maintenance — inspections, services, repairs of vehicles, property, items);
+  UtilityService (home — electricity, water, internet and other supply contracts);
+  PurchaseIdea, ProductOption, Preference, Purchase (shopping — what to buy, the
+  options compared, the user's buying rules, every online order); Game (media — games owned or wished for,
+  who plays them on the shared console).
+
+  Types align with Memory's built-in schema.org catalog where a matching
+  catalog parent exists (37 of 39 blueprint types; Invoice and
+  FinancialTransaction stay root). The catalog owns the generic loan kinds
+  (MortgageLoan, ConsumerLoan, AutoLoan, StudentLoan, BusinessLoan,
+  LineOfCredit) under LoanOrCredit; Loan remains the blueprint's rich debt type.
 
   Every due date lives on an Obligation linked from its subject with
   `has_obligation`. The obligations-watcher turns upcoming obligations into
   Tasks each morning and rolls them forward when the Task is done; the
-  daily-briefing shows the next 14 days. memory-extractor builds the graph
+  daily-briefing shows the next 14 days.
+
+  Tasks and OpenQuestions are cards on the Memory board (boardEnabled, with
+  their own status sets). The user works them by dragging cards; moving a
+  card to `ready` hands it to a board worker (kb-task-worker for Tasks,
+  question-researcher for questions, purchase-advisor for purchase ideas), which moves it to `review` for the
+  user to approve, or puts a blocked badge on it (status unchanged) with
+  the reason; the user clears it with Retry/Unblock after adding what was
+  missing. Agents never set board
+  status themselves — the platform owns it — so agent-created cards start
+  without a status and wait to be triaged. memory-extractor builds the graph
   from email, calendar, and conversations; personal-kb-agent saves and
-  recalls on request. Never store passwords, keys, tokens, full card or
-  account numbers, or identity document numbers.
+  recalls on request. Never store passwords, keys, tokens, or full card
+  or account numbers; identity document numbers only when the user wants them.
