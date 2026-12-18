@@ -1,5 +1,5 @@
 name: pm-documents
-version: "1.2.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -14,6 +14,7 @@ description: >
 
 objectTypes:
   - name: Document
+    parent: DigitalDocument
     label: Document
     labels: [document, registry]
     ui:
@@ -70,7 +71,7 @@ objectTypes:
         type: string
         description: "normal, personal (contains personal data), or restricted (ID numbers, health, legal strategy)"
         enum: [normal, personal, restricted]
-      summary:
+      description:
         type: string
         widget: textarea
         description: What the document says that matters (parties, amounts, key terms) — not a copy of it
@@ -130,3 +131,10 @@ relationshipTypes:
     description: An expiry, renewal, or follow-up deadline arising from the document.
     sourceType: Document
     targetType: Obligation
+
+migrations:
+  from_version: "1.2.0"
+  property_renames:
+    - type_name: Document
+      from: summary
+      to: description

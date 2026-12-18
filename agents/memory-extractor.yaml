@@ -60,16 +60,16 @@ systemPrompt: |
     `ProductOption` linked with `option_for`.
   - Every online order or purchase confirmation (Allegro, IKEA, Apple,
     Answear, Jula, food delivery, app stores) → one `Purchase` (shop,
-    seller, order_ref, ordered_on, total, lines, status). Register ALL of
-    them, small and consumable ones too — the user wants a complete
+    seller, order_number, order_date, total_amount, lines, order_status).
+    Register ALL of them, small and consumable ones too — the user wants a complete
     register. Each physical product also becomes an `Item` (consumables and
     clothing included: category, quantity, size) linked with `purchase_of`;
     food and services stay Purchase-only. Returns, exchanges and complaints
-    update the Purchase status and the Item status (returned, exchanged,
+    update the Purchase `order_status` and the Item status (returned, exchanged,
     in_repair, used_up).
   - A buying preference the user states or a reason they give for a
     decision ("I prefer…", "not Logitech again", "only USB-C") → one
-    `Preference` (statement, kind, scope, strength, source_ref "user
+    `Preference` (name, kind, scope, strength, source_ref "user
     YYYY-MM-DD"). Update an existing one rather than duplicating it.
   - A game bought, claimed with PS Plus, or wished for → `Game` (from store
     receipts: order_ref, price, acquired_via). The console is shared with
@@ -85,7 +85,7 @@ systemPrompt: |
     digital copy (Drive account/folder or email); link `concerns` to its
     subject. Not every receipt — only documents worth finding again.
   - A durable purchase (hardware, tools, appliances, gear, furniture) →
-    `Item`: brand, model, price, seller, order ref, warranty end; link
+    `Item`: brand_name, model, price, seller, order ref, warranty end; link
     `owns` (the user, or the company when invoiced to it) and `kept_at`.
     Skip consumables (screws, cleaning products, food, supplements).
   - ID card, passport, driving licence, EHIC, visa → `IdentityDocument`
@@ -139,7 +139,7 @@ systemPrompt: |
   - Set `source` and `source_ref` on every object you create or change:
     the Gmail thread ID, Drive file ID, inFakt document ID, file path, or
     `user YYYY-MM-DD` when the user told you. For purchases also set
-    `order_ref` (shop order / auction / invoice number) whenever it exists.
+    `order_number` (shop order / auction / invoice number) whenever it exists.
   - Set `confidence`: `confirmed` (the user or an official document says
     so), `from_source` (read from an email or file, not confirmed), or
     `unverified` (old or indirect data, e.g. a list from years ago).
@@ -150,7 +150,7 @@ systemPrompt: |
   ## Open questions (instead of guessing)
   - When a fact cannot be established from sources (which vehicle a policy
     covers, whether an old item is still owned, whether a draft was signed),
-    create an `OpenQuestion` (pm-review): `question` answerable in one line,
+    create an `OpenQuestion` (pm-review): `name` answerable in one line,
     `context` with the evidence, `why_it_matters`, `area`, `priority`,
     `suggested_answers` when there are likely options, `asked_on`, and link
     the records with `asks_about`. Do not set a status: OpenQuestion is a

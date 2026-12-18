@@ -1,5 +1,5 @@
 name: pm-companies
-version: "1.1.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -12,6 +12,7 @@ description: >
 
 objectTypes:
   - name: LegalEntity
+    parent: Organization
     label: Company
     labels: [company, business]
     ui:
@@ -76,11 +77,10 @@ objectTypes:
         title: Share capital
         description: Share capital amount
       share_capital_currency:
-        type: string
-        format: currency
+        type: currency
         title: Share capital currency
         description: Currency of share capital (ISO 4217)
-      founded_on:
+      founding_date:
         type: date
         title: Founded on
         description: Registration date
@@ -109,6 +109,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Contract
+    parent: Intangible
     label: Contract
     labels: [contract]
     ui:
@@ -119,7 +120,7 @@ objectTypes:
       (cesja), a lease, an NDA. Parties are linked with `party_to`; the notice
       or renewal date is a core Obligation linked with `has_obligation`.
     properties:
-      title:
+      name:
         type: string
         description: Short title (e.g. "Aexol intermediary agreement")
       contract_kind:
@@ -156,8 +157,7 @@ objectTypes:
         type: number
         description: Contract value or rate
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency of value (ISO 4217)
       terms:
         type: string
@@ -258,3 +258,13 @@ relationshipTypes:
     description: Provenance for company and contract facts.
     sourceTypes: [LegalEntity, Contract]
     targetTypes: [Note, File]
+
+migrations:
+  from_version: "1.1.0"
+  property_renames:
+    - type_name: LegalEntity
+      from: founded_on
+      to: founding_date
+    - type_name: Contract
+      from: title
+      to: name

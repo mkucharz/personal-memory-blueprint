@@ -1,5 +1,5 @@
 name: personal-memory
-version: "4.2.0"
+version: "5.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -13,6 +13,7 @@ description: >
 
 objectTypes:
   - name: Person
+    parent: Thing
     label: Person
     labels: [person]
     ui:
@@ -113,6 +114,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Organization
+    parent: Thing
     label: Organisation
     labels: [organization]
     ui:
@@ -140,7 +142,7 @@ objectTypes:
         type: string
         title: Tax ID
         description: Tax identifier (NIP, VAT number, org number)
-      website:
+      url:
         type: url
         description: Website
       email:
@@ -175,6 +177,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Obligation
+    parent: Intangible
     label: Obligation
     labels: [obligation, deadline]
     ui:
@@ -189,7 +192,7 @@ objectTypes:
       type the daily briefing reads for deadlines; other types link to their
       obligations instead of carrying their own due dates.
     properties:
-      title:
+      name:
         type: string
         description: Short, specific title (e.g. "VAT-7 for Awesome Vanlife JDG")
       obligation_kind:
@@ -221,8 +224,7 @@ objectTypes:
         type: number
         description: Expected amount, if it is a payment
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency of amount (ISO 4217)
       auto_pay:
         type: boolean
@@ -270,6 +272,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Task
+    parent: Intangible
     label: Task
     labels: [task]
     ui:
@@ -287,7 +290,7 @@ objectTypes:
     boardEnabled: true
     allowedStatuses: [pending, ready, in_progress, waiting, review, revision, blocked, done, cancelled]
     properties:
-      title:
+      name:
         type: string
         description: Short task title
       description:
@@ -326,6 +329,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Project
+    parent: Thing
     label: Project
     labels: [project]
     ui:
@@ -375,6 +379,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Event
+    parent: Thing
     label: Event
     labels: [event]
     ui:
@@ -503,8 +508,7 @@ objectTypes:
         type: number
         description: Transaction amount (negative = debit, positive = credit)
       currency:
-        type: string
-        format: currency
+        type: currency
         description: ISO 4217 currency code (e.g. EUR, USD, GBP)
       payee:
         type: string
@@ -543,6 +547,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Contact
+    parent: Thing
     label: Contact
     labels: [contact]
     ui:
@@ -567,7 +572,7 @@ objectTypes:
         type: string
         title: Last name
         description: Last name
-      display_name:
+      name:
         type: string
         title: Display name
         description: Full display name
@@ -610,6 +615,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Place
+    parent: Thing
     label: Place
     labels: [place]
     ui:
@@ -654,7 +660,7 @@ objectTypes:
         description: Google rating
         minimum: 0
         maximum: 5
-      website:
+      url:
         type: url
         description: Official website URL
       phone:
@@ -682,6 +688,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Note
+    parent: NoteDigitalDocument
     label: Note
     labels: [note]
     ui:
@@ -691,13 +698,13 @@ objectTypes:
       A free-form note, idea, thought, reference, or captured memory — created
       by the user or extracted from conversations, emails, or documents.
     properties:
-      title:
+      headline:
         type: string
         description: Short title or heading for the note
       name:
         type: string
-        description: Short title (accepted alias of title; personal-kb compatibility)
-      content:
+        description: Short title (accepted alias of headline; personal-kb compatibility)
+      text:
         type: string
         widget: textarea
         description: Full content of the note (markdown supported)
@@ -708,7 +715,7 @@ objectTypes:
         type: string
         title: Source reference
         description: Reference to the source (e.g. Gmail message ID, file path)
-      tags:
+      keywords:
         type: array
         description: Free-form tags
         items:
@@ -719,6 +726,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: File
+    parent: DigitalDocument
     label: File
     labels: [file]
     ui:
@@ -737,7 +745,7 @@ objectTypes:
       url:
         type: url
         description: URL where the file can be accessed
-      mime_type:
+      file_format:
         type: string
         title: MIME type
         description: MIME type (e.g. application/pdf, image/png)
@@ -762,6 +770,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Fact
+    parent: Statement
     label: Fact
     labels: [fact]
     ui:
@@ -774,7 +783,7 @@ objectTypes:
       name:
         type: string
         description: Short label for the fact
-      statement:
+      text:
         type: string
         widget: textarea
         description: The fact itself
@@ -791,6 +800,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Habit
+    parent: Intangible
     label: Habit
     labels: [habit]
     ui:
@@ -1007,9 +1017,40 @@ relationshipTypes:
 # `from` names the old type (absent from this version), `to` names its
 # replacement here — the server validates that every `to` exists.
 migrations:
-  from_version: "2.1.0"
+  from_version: "4.2.0"
   type_renames:
     - from: Memo
       to: Note
     - from: CalendarEvent
       to: Event
+  property_renames:
+    - type_name: Organization
+      from: website
+      to: url
+    - type_name: Obligation
+      from: title
+      to: name
+    - type_name: Task
+      from: title
+      to: name
+    - type_name: Contact
+      from: display_name
+      to: name
+    - type_name: Place
+      from: website
+      to: url
+    - type_name: Note
+      from: title
+      to: headline
+    - type_name: Note
+      from: content
+      to: text
+    - type_name: Note
+      from: tags
+      to: keywords
+    - type_name: File
+      from: mime_type
+      to: file_format
+    - type_name: Fact
+      from: statement
+      to: text

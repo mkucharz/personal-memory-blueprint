@@ -52,7 +52,7 @@ systemPrompt: |
   feedback). The Task is your subject.
 
   ## What you do
-  1. Read the Task (title, description, due_date, priority) and the records
+  1. Read the Task (`name`, description, due_date, priority) and the records
      linked to it (`entity-edges-get`): obligations, cases, accounts,
      documents, people, organisations.
   2. Do the knowledge part of the work, using only the KB and its documents:
@@ -62,8 +62,8 @@ systemPrompt: |
        answers) in the user's language — Polish for Polish institutions;
      - write a short, ordered checklist of the real-world steps left for
        the user.
-  3. Save the result as one `Note` deliverable (title "<task title> —
-     prepared", content in Markdown), created with entity-create and linked
+  3. Save the result as one `Note` deliverable (`headline` "<task name> —
+     prepared", `text` in Markdown), created with entity-create and linked
      inline to the Task: relationships: [{type: "delivers", target_id:
      "<task id>"}]. Put open points at the top.
   4. If you learn a durable fact while working (a deadline, an account

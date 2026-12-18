@@ -1,5 +1,5 @@
 name: pm-home
-version: "1.0.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -14,6 +14,7 @@ description: >
 
 objectTypes:
   - name: UtilityService
+    parent: Service
     label: Utility Service
     labels: [utility, home]
     ui:
@@ -28,7 +29,7 @@ objectTypes:
       name:
         type: string
         description: Display name (e.g. "Electricity — Waliły 29 (PGE)")
-      service_kind:
+      service_type:
         type: string
         title: Kind
         description: What is supplied
@@ -70,8 +71,7 @@ objectTypes:
         title: Typical bill
         description: A typical bill amount (gross)
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency of the bills (ISO 4217)
       payment_method:
         type: string
@@ -149,3 +149,10 @@ relationshipTypes:
     description: The supply contract, invoices, or meter photos.
     sourceType: UtilityService
     targetTypes: [Document, File, Invoice]
+
+migrations:
+  from_version: "1.0.0"
+  property_renames:
+    - type_name: UtilityService
+      from: service_kind
+      to: service_type

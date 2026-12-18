@@ -13,10 +13,10 @@ memory blueprints install https://github.com/mkucharz/personal-memory-blueprint
 
 Or in the web UI: **Blueprints → Import from GitHub**, paste the same URL.
 
-> Upgrading an existing project from v3.x: do **not** use `--upgrade` — see
-> [MIGRATION.md](MIGRATION.md). Blueprint upgrades currently do not change
-> types that already exist in a project
-> ([emergent.memory#294](https://github.com/emergent-company/emergent.memory/issues/294)).
+> Upgrading an existing project from v3.x or v4.x: follow
+> [MIGRATION.md](MIGRATION.md). v5 requires Memory CLI/server **0.117.0** or
+> newer; it changes existing type definitions and moves their data, so a
+> plain reinstall without the migration step is not enough.
 
 ## Layout
 
@@ -47,7 +47,7 @@ agents/
   question-researcher.yaml  board worker: researches OpenQuestions moved to `ready`
   purchase-advisor.yaml     board worker: compares the options of PurchaseIdeas moved to `ready`
 Taskfile.yml              the local authoring loop (validate / inspect / install)
-MIGRATION.md              moving a v3.x project (and personal-kb data) to v4
+MIGRATION.md              moving a v3.x/v4.x project (and personal-kb data) to v5
 ```
 
 ## Pack rules
@@ -58,7 +58,7 @@ These keep the packs installable together without type-merge conflicts
 
 1. **Every object type is declared in exactly one pack.** Area packs link to
    core types by name (`sourceType: Person`) and never redeclare them. The CLI
-   validator (0.91+) accepts links to types owned by another pack in the same
+   validator (0.117.0+) accepts links to types owned by another pack in the same
    blueprint.
 2. **A link name declared in several packs carries identical `properties` in
    each.** The server keeps one property schema per link name, so differing
@@ -73,10 +73,17 @@ These keep the packs installable together without type-merge conflicts
    numbers — `Account.number_hint` holds at most the last four digits;
    `Server` is an inventory only. Identity document numbers are optional and
    stored only when the user wants them.
+5. **Catalog parents.** 37 of the 39 blueprint types declare a Memory catalog
+   `parent:` (everything except `Invoice` and `FinancialTransaction`, which
+   stay root because they have no compatible catalog display `name`). The
+   server projects the needed catalog ancestors automatically on install; do
+   not install the full catalog pack alongside the blueprint — names such as
+   `Person`, `Organization`, `Project`, `Event`, `Place`, `Vehicle`,
+   `InsurancePolicy`, `Invoice`, `Trip` and `Claim` overlap.
 
 ## Object types
 
-### Core — `personal-memory` 4.0.0
+### Core — `personal-memory` 5.0.0
 
 | Type | Description |
 |---|---|
@@ -98,20 +105,20 @@ These keep the packs installable together without type-merge conflicts
 
 | Pack | Types | Purpose |
 |---|---|---|
-| `pm-companies` 1.0.0 | `LegalEntity`, `Contract` | Companies the user owns or runs (JDG, sp. z o.o., AS) and their agreements |
-| `pm-money` 1.1.0 | `Account`, `Invoice` | Bank, fintech, tax/ZUS payment, and online service accounts; invoices issued and received |
-| `pm-assets` 1.0.0 | `Vehicle`, `Property`, `InsurancePolicy`, `Domain`, `Server` | Things that must stay legal, insured, and renewed |
-| `pm-legal` 1.0.0 | `LegalCase` | Court and administrative cases |
-| `pm-knowledge` 1.0.0 | `Guide` | Maintained how-tos, checklists, calendars, profiles |
-| `pm-travel` 1.0.0 | `IdentityDocument`, `Trip`, `Booking`, `Claim` | Document expiries, journeys and reservations, complaints and compensation claims |
-| `pm-documents` 1.1.0 | `Document` | Registry of important documents: kind, date, whether the paper original is held and where, best digital copy (Drive account / folder, email); `concerns`, `issued_by`, `party_to_document`, `has_copy`, `supersedes`. Also the map for Drive and email cleanup |
-| `pm-review` 1.0.0 | `OpenQuestion` | The KB's own to-do list: questions agents could not answer from sources (which vehicle, still owned?, signed?). Linked with `asks_about`; closed with the user's answer after the linked records are updated. The daily briefing shows the top 3 |
-| `pm-loans` 1.0.0 | `Loan` | Mortgages and other debts: agreement number, principal, indexation (e.g. CHF), status incl. annulled / in dispute; `lent_by`, `borrowed_by` (role), `secured_by` a property, `disputed_in` a court case |
-| `pm-maintenance` 1.0.0 | `ServiceRecord` | Service history: technical inspections, heat-pump and boiler inspections (warranty conditions), repairs; `service_of` a vehicle, property, item or server, `serviced_by`, next due date as an Obligation |
-| `pm-home` 1.0.0 | `UtilityService` | Supply contracts at a property (electricity, water, waste, gas, internet, mobile): supplier, customer/meter numbers, contract holder and whether it must be transferred, billing cycle, last meter reading; `supplied_by`, `serves`, `held_by`, `billed_through` |
-| `pm-shopping` 1.1.0 | `PurchaseIdea`, `ProductOption`, `Preference`, `Purchase` | The buying process: a need (board card: idea → ready → review → waiting_for_deal / decided → bought), the products compared for it (price + date checked, pros/cons, value and fit scores, compatibility with owned Items), and the user's buying rules, one per record with strength and source; `option_for`, `must_work_with`, `compatible_with`, `applies_preference`, `resulted_in`. **Purchase** is the register of every online order — consumables, clothing and food delivery included (`purchase_of` → Items) |
-| `pm-media` 1.0.0 | `Game` | Games owned, claimed with a subscription, or wished for — platform, how acquired, order number, who plays it (shared console) and the user's own interest; `played_on`, `played_by`, `addon_of`, `claimed_via` |
-| `pm-belongings` 1.1.0 | `Item` | Registry of belongings: hardware, tools, appliances, gear; owner (person or company for business assets), `kept_at` a property or vehicle, serials, purchase and warranty data, `lent_to`, `documented_by` a Document |
+| `pm-companies` 2.0.0 | `LegalEntity`, `Contract` | Companies the user owns or runs (JDG, sp. z o.o., AS) and their agreements |
+| `pm-money` 2.0.0 | `Account`, `Invoice` | Bank, fintech, tax/ZUS payment, and online service accounts; invoices issued and received |
+| `pm-assets` 2.0.0 | `Vehicle`, `Property`, `InsurancePolicy`, `Domain`, `Server` | Things that must stay legal, insured, and renewed |
+| `pm-legal` 2.0.0 | `LegalCase` | Court and administrative cases |
+| `pm-knowledge` 2.0.0 | `Guide` | Maintained how-tos, checklists, calendars, profiles |
+| `pm-travel` 2.0.0 | `IdentityDocument`, `Trip`, `Booking`, `Claim` | Document expiries, journeys and reservations, complaints and compensation claims |
+| `pm-documents` 2.0.0 | `Document` | Registry of important documents: kind, date, whether the paper original is held and where, best digital copy (Drive account / folder, email); `concerns`, `issued_by`, `party_to_document`, `has_copy`, `supersedes`. Also the map for Drive and email cleanup |
+| `pm-review` 2.0.0 | `OpenQuestion` | The KB's own to-do list: questions agents could not answer from sources (which vehicle, still owned?, signed?). Linked with `asks_about`; closed with the user's answer after the linked records are updated. The daily briefing shows the top 3 |
+| `pm-loans` 2.0.0 | `Loan` | Mortgages and other debts: agreement number, `principal_amount`, `loan_type`, indexation (e.g. CHF), status incl. annulled / in dispute; `lent_by`, `borrowed_by` (role), `secured_by` a property, `disputed_in` a court case |
+| `pm-maintenance` 2.0.0 | `ServiceRecord` | Service history: technical inspections, heat-pump and boiler inspections (warranty conditions), repairs; `service_of` a vehicle, property, item or server, `serviced_by`, next due date as an Obligation |
+| `pm-home` 2.0.0 | `UtilityService` | Supply contracts at a property (electricity, water, waste, gas, internet, mobile): supplier, customer/meter numbers, contract holder and whether it must be transferred, billing cycle, last meter reading; `supplied_by`, `serves`, `held_by`, `billed_through` |
+| `pm-shopping` 2.0.0 | `PurchaseIdea`, `ProductOption`, `Preference`, `Purchase` | The buying process: a need (board card: idea → ready → review → waiting_for_deal / decided → bought), the products compared for it (price + date checked, pros/cons, value and fit scores, compatibility with owned Items), and the user's buying rules, one per record with strength and source; `option_for`, `must_work_with`, `compatible_with`, `applies_preference`, `resulted_in`. **Purchase** is the register of every online order — consumables, clothing and food delivery included (`purchase_of` → Items) |
+| `pm-media` 2.0.0 | `Game` | Games owned, claimed with a subscription, or wished for — platforms and genres (arrays), content rating, how acquired, order number, who plays it (shared console) and the user's own interest; `played_on`, `played_by`, `addon_of`, `claimed_via` |
+| `pm-belongings` 2.0.0 | `Item` | Registry of belongings: hardware, tools, appliances, gear; owner (person or company for business assets), `kept_at` a property or vehicle, serials, purchase and warranty data, `lent_to`, `documented_by` a Document |
 
 ## Key links
 
@@ -181,7 +188,7 @@ before creating, so re-runs update instead of duplicating:
 ## Authoring — the local loop
 
 `memory` is the [Memory CLI](https://github.com/emergent-company/emergent.memory)
-(0.91+). Everything below is offline except `install` / `upgrade`.
+(**0.117.0+**). Everything below is offline except `install` / `upgrade`.
 
 ```bash
 task validate          # packs, agents, types, relationship properties, migrations
@@ -191,16 +198,15 @@ task dry-run PROJECT=<project>
 task install PROJECT=<project>          # first install into an empty project
 ```
 
-`task upgrade` re-applies the blueprint, but until
-[#294](https://github.com/emergent-company/emergent.memory/issues/294) is fixed
-it only adds **new** types; changes to existing types are not applied to the
-project's type registry. For a change to an existing type, follow the
-uninstall → install → migrate procedure in [MIGRATION.md](MIGRATION.md).
+`task upgrade` re-applies the blueprint. On Memory 0.117.0+ a pack version
+bump refreshes the definitions owned by that pack and registers new types; the
+pack's `migrations` block is the contract for moving existing objects. v5 has
+breaking property renames and two array conversions, so follow
+[MIGRATION.md](MIGRATION.md) rather than relying on `task upgrade` alone.
 
-**Adding a new type to a pack that is already installed** (e.g. `Invoice` in
-`pm-money` 1.1.0) has the same problem: the upgrade updates the pack but never
-registers the new type. Remove that one pack's assignment and re-run the
-install, which registers the pack as new; objects of its existing types are
+If an older server leaves the registry showing a previous definition, or you
+only need to refresh one pack, uninstalling that pack's assignment and
+re-running the install is the fallback; objects of its existing types are
 kept:
 
 ```bash
@@ -209,24 +215,23 @@ memory schemas uninstall <assignment-id> --project <project>
 task upgrade PROJECT=<project>
 ```
 
-A brand-new pack (e.g. `pm-travel`) installs normally with `task upgrade`.
-
 ### Property types
 
-The CLI's strict validator (0.91) recognises only the canonical JSON types, so
-semantic values use `type: string` with a `format`. The server validates and
-normalises those formats on write exactly like the semantic types:
+Memory 0.117.0+ recognises the canonical scalar types (`url`, `email`,
+`phone`, `country`, `currency`, `time`, ...). Currency fields use
+`type: currency`; other semantic strings use `type: string` with a `format`.
+The server validates and normalises both on write:
 
 | Declared as | Used for | Stored as |
 |---|---|---|
+| `currency` | currencies | ISO 4217 code |
 | `string` + `format: email` | emails, login emails | lower-case address |
 | `string` + `format: phone` | phones | as typed (7–15 digits) |
 | `string` + `format: country` | countries | ISO 3166-1 two-letter code |
-| `string` + `format: currency` | currencies | ISO 4217 code |
 | `string` + `format: time` | `Habit.target_time` | `HH:MM` |
 | `date` | birthdays, due dates, start/end dates | RFC 3339 |
 | `url` | links, websites | absolute http(s) URL |
-| `array` | tags, emails, phones, IPs, recurrence | real array |
+| `array` | tags, keywords, platforms, genres | real array |
 | `number`/`integer` + bounds | shares, mileage, lead times | bounded on write |
 
 `enum` on a string property documents the allowed values and drives UI pickers.

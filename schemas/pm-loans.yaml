@@ -1,5 +1,5 @@
 name: pm-loans
-version: "1.0.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -12,6 +12,7 @@ description: >
 
 objectTypes:
   - name: Loan
+    parent: LoanOrCredit
     label: Loan
     labels: [loan, debt, finance]
     ui:
@@ -27,11 +28,11 @@ objectTypes:
       name:
         type: string
         description: Display name (e.g. "mBank MultiPlan CHF mortgage 00175901/2005")
-      loan_kind:
+      loan_type:
         type: string
         title: Kind
         description: What sort of loan
-        enum: [mortgage, consumer, car, leasing, overdraft, credit_card, business, private, student, other]
+        enum: [personal, mortgage, auto, student, business, line_of_credit, consumer, car, leasing, overdraft, credit_card, private, other]
       agreement_number:
         type: string
         title: Agreement number
@@ -40,12 +41,11 @@ objectTypes:
         type: date
         title: Signed on
         description: Date the agreement was signed
-      principal:
+      principal_amount:
         type: number
         description: Amount borrowed
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency the principal was paid out in (ISO 4217)
       indexation:
         type: string
@@ -140,3 +140,13 @@ relationshipTypes:
     description: The account instalments are paid from.
     sourceType: Loan
     targetType: Account
+
+migrations:
+  from_version: "1.0.0"
+  property_renames:
+    - type_name: Loan
+      from: loan_kind
+      to: loan_type
+    - type_name: Loan
+      from: principal
+      to: principal_amount

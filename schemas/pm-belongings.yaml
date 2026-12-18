@@ -1,5 +1,5 @@
 name: pm-belongings
-version: "1.4.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -14,6 +14,7 @@ description: >
 
 objectTypes:
   - name: Item
+    parent: Product
     label: Item
     labels: [belonging, inventory]
     ui:
@@ -38,7 +39,7 @@ objectTypes:
         type: string
         description: What sort of thing it is
         enum: [computer, phone_tablet, wearable, gaming_console, networking, smart_home, audio_video, camera_photo, peripheral, power_tool, hand_tool, garden, appliance, heating_energy, furniture, sports, kite_watersports, bike, camping_van, vehicle_accessory, music_instrument, clothing_gear, clothing, footwear, jewelry_watch, art_collectible, batteries_power, consumable, household_supplies, cosmetics_health, kitchenware, books_media, toys_hobby, vehicle_part, building_material, other]
-      brand:
+      brand_name:
         type: string
         description: Manufacturer or brand
       model:
@@ -94,8 +95,7 @@ objectTypes:
         title: Purchase price
         description: Price paid (gross)
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency of the price (ISO 4217)
       purchased_from:
         type: string
@@ -208,3 +208,10 @@ relationshipTypes:
     description: Provenance for item facts (the email or note it came from).
     sourceType: Item
     targetTypes: [Note, File]
+
+migrations:
+  from_version: "1.4.0"
+  property_renames:
+    - type_name: Item
+      from: brand
+      to: brand_name

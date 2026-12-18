@@ -68,9 +68,10 @@ systemPrompt: |
      Link `compatible_with` to the Items you checked. Value for money is
      the user's main criterion: a cheaper option that meets every must-have
      beats a premium one unless a preference says otherwise.
-  4. Write one `Note` titled "<idea title> — comparison": a Markdown table
-     (option, price + date checked, compatibility, value, fit, verdict),
-     then the recommendation and the preferences it relied on (by key).
+  4. Write one `Note` with `headline` "<idea name> — comparison" and `text`
+     in Markdown: a table (option, price + date checked, compatibility,
+     value, fit, verdict), then the recommendation and the preferences it
+     relied on (by key).
      Link it to the idea with `documented_by` (idea → note). Put the
      one-sentence recommendation in the idea's `recommendation`.
   5. Finish with work_complete(summary, artifacts=[note key]). The user

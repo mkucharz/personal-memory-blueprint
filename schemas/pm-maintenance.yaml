@@ -1,5 +1,5 @@
 name: pm-maintenance
-version: "1.0.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -12,6 +12,7 @@ description: >
 
 objectTypes:
   - name: ServiceRecord
+    parent: Thing
     label: Service Record
     labels: [service, maintenance]
     ui:
@@ -23,7 +24,7 @@ objectTypes:
       `serviced_by`, the protocol or invoice with `documented_by`, and the
       next due date with `has_obligation`.
     properties:
-      title:
+      name:
         type: string
         description: Short description (e.g. "NIBE heat pump annual inspection 2026")
       service_kind:
@@ -65,8 +66,7 @@ objectTypes:
         type: number
         description: Total cost (gross)
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency of the cost (ISO 4217)
       next_due:
         type: date
@@ -112,3 +112,10 @@ relationshipTypes:
     description: The next inspection or service deadline.
     sourceType: ServiceRecord
     targetType: Obligation
+
+migrations:
+  from_version: "1.0.0"
+  property_renames:
+    - type_name: ServiceRecord
+      from: title
+      to: name

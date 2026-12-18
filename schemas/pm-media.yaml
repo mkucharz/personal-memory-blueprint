@@ -1,5 +1,5 @@
 name: pm-media
-version: "1.0.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -13,6 +13,7 @@ description: >
 
 objectTypes:
   - name: Game
+    parent: VideoGame
     label: Game
     labels: [game, media]
     ui:
@@ -27,13 +28,14 @@ objectTypes:
       by someone else gets `played_by_who` = daughter (or other) and
       user_interest none/low.
     properties:
-      title:
+      name:
         type: string
         description: Title as in the store (e.g. "Baldur's Gate 3")
       platform:
-        type: string
-        description: Platform the licence is for
-        enum: [ps5, ps4, ps4_ps5, switch, xbox, pc, steam_deck, mac, ios, android, vr, other]
+        type: array
+        description: Platforms the licence is for
+        items:
+          type: string
       kind:
         type: string
         description: What the store entry is
@@ -53,8 +55,8 @@ objectTypes:
         type: number
         description: Price paid (0 for claims and free titles)
       currency:
-        type: string
-        format: currency
+        type: currency
+        description: Currency of the price (ISO 4217)
       order_ref:
         type: string
         title: Order number
@@ -80,13 +82,15 @@ objectTypes:
         type: string
         title: Play status
         enum: [not_started, playing, finished, completed_100, dropped, on_hold, multiplayer_ongoing, unknown]
-      genres:
-        type: string
-        description: Genres, comma-separated (RPG, roguelike, co-op, shooter, sandbox)
+      genre:
+        type: array
+        description: Genres (RPG, roguelike, co-op, shooter, sandbox)
+        items:
+          type: string
       multiplayer:
         type: string
         enum: [single, local_coop, online_coop, local_and_online_coop, online_pvp, mmo, none_known]
-      age_rating:
+      content_rating:
         type: string
         title: Age rating
         description: PEGI rating (3, 7, 12, 16, 18)
@@ -146,3 +150,16 @@ relationshipTypes:
     description: The subscription that gives access (core Obligation or Contract).
     sourceType: Game
     targetTypes: [Obligation, Contract, Account]
+
+migrations:
+  from_version: "1.0.0"
+  property_renames:
+    - type_name: Game
+      from: title
+      to: name
+    - type_name: Game
+      from: genres
+      to: genre
+    - type_name: Game
+      from: age_rating
+      to: content_rating

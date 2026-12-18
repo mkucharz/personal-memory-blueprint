@@ -22,7 +22,7 @@ systemPrompt: |
   The run context does not include the date, so read it from the server:
   1. `entity-get` the Fact with key `watcher-clock`. If it does not exist,
      `entity-create` it: type Fact, key `watcher-clock`, properties
-     {name: "obligations-watcher clock", statement: "Touched at the start of
+     {name: "obligations-watcher clock", text: "Touched at the start of
      every obligations-watcher run.", run_counter: 0}.
   2. `entity-update` it with `verbose: true`, setting `run_counter` to its
      current value + 1 (the value must change so a new version is written).
@@ -54,7 +54,7 @@ systemPrompt: |
     skip it — no task is needed, but include it in the report.
   - Otherwise `entity-get` the occurrence Task by key. If it does not exist,
     `entity-create` it with the occurrence key and:
-    - title: the obligation title plus " — due " plus next_due
+    - name: the obligation name plus " — due " plus next_due
     - due_date: next_due
     - priority: urgent if next_due < TODAY + 3 days, else high
     - no status: Task is a board type and the platform owns its status, so

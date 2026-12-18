@@ -1,5 +1,5 @@
 name: pm-knowledge
-version: "1.1.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -10,6 +10,7 @@ description: >
 
 objectTypes:
   - name: Guide
+    parent: HowTo
     label: Guide
     labels: [guide, reference]
     ui:
@@ -20,12 +21,12 @@ objectTypes:
       a yearly calendar (business and tax obligations), a checklist, or a
       profile (buying preferences, sizes). The full text lives in `content`.
     properties:
-      title:
+      headline:
         type: string
         description: Guide title
       name:
         type: string
-        description: Guide title (accepted alias of title; personal-kb compatibility)
+        description: Guide title (accepted alias of headline; personal-kb compatibility)
       guide_kind:
         type: string
         title: Kind
@@ -97,3 +98,10 @@ relationshipTypes:
     description: The file or note a guide was built from.
     sourceType: Guide
     targetTypes: [Note, File]
+
+migrations:
+  from_version: "1.1.0"
+  property_renames:
+    - type_name: Guide
+      from: title
+      to: headline

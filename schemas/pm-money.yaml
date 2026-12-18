@@ -1,5 +1,5 @@
 name: pm-money
-version: "1.2.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -66,8 +66,7 @@ objectTypes:
         title: Gross amount
         description: Total payable
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency (ISO 4217)
       vat_treatment:
         type: string
@@ -100,6 +99,7 @@ objectTypes:
 
 
   - name: Account
+    parent: FinancialProduct
     label: Account
     labels: [account, finance]
     ui:
@@ -128,8 +128,7 @@ objectTypes:
         type: string
         description: "Who holds it: personal, joint, or the company name"
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Main currency (ISO 4217)
       number_hint:
         type: string

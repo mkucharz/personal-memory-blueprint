@@ -1,5 +1,5 @@
 name: pm-review
-version: "1.1.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -13,6 +13,7 @@ description: >
 
 objectTypes:
   - name: OpenQuestion
+    parent: Question
     label: Open Question
     labels: [question, review]
     ui:
@@ -31,7 +32,7 @@ objectTypes:
     boardEnabled: true
     allowedStatuses: [open, ready, in_progress, review, revision, blocked, answered, dropped]
     properties:
-      question:
+      name:
         type: string
         widget: textarea
         description: The question, phrased so the user can answer in one line
@@ -103,3 +104,10 @@ relationshipTypes:
     description: The record(s) a question concerns; update them when the question is answered.
     sourceType: OpenQuestion
     targetTypes: [Person, Organization, Obligation, Task, Project, Event, Note, File, Fact, Place, LegalEntity, Contract, Account, Invoice, Vehicle, Property, InsurancePolicy, Domain, Server, LegalCase, Guide, IdentityDocument, Trip, Booking, Claim, Document, Item]
+
+migrations:
+  from_version: "1.1.0"
+  property_renames:
+    - type_name: OpenQuestion
+      from: question
+      to: name

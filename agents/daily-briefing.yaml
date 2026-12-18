@@ -29,7 +29,7 @@ systemPrompt: |
   ### 3. Deadlines — Next 14 days
   - `Obligation` objects with status=active and next_due <= today + 14 days,
     ordered by next_due; overdue ones first, marked OVERDUE
-  - For each: next_due, title, amount and currency if set, and "auto-pay"
+  - For each: next_due, name, amount and currency if set, and "auto-pay"
     when auto_pay is true
   - Group auto-paid subscriptions into one line with their total per currency
   - Flag active obligations with no next_due
@@ -38,7 +38,7 @@ systemPrompt: |
   - Issued `Invoice` objects with status sent/overdue past `due_date`:
     number, buyer, gross amount, days overdue
   - `Trip` objects starting in the next 14 days, with their `Booking`s
-    (times, references) and any `IdentityDocument` expiring before the trip
+    (times, reservation_id) and any `IdentityDocument` expiring before the trip
   - Open `Claim`s (filed / in_review / escalated) with their next_action
 
   ### 4. Tasks — Action required

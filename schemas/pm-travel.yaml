@@ -1,5 +1,5 @@
 name: pm-travel
-version: "1.2.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -11,6 +11,7 @@ description: >
 
 objectTypes:
   - name: IdentityDocument
+    parent: DigitalDocument
     label: Identity Document
     labels: [identity, travel]
     ui:
@@ -69,6 +70,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Trip
+    parent: Thing
     label: Trip
     labels: [trip, travel]
     ui:
@@ -121,6 +123,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Booking
+    parent: Reservation
     label: Booking
     labels: [booking, travel]
     ui:
@@ -139,7 +142,7 @@ objectTypes:
         title: Kind
         description: What sort of booking
         enum: [flight, train, ferry, bus, hotel, package, car_rental, event, other]
-      reference:
+      reservation_id:
         type: string
         description: Booking reference / PNR / reservation number
       start:
@@ -160,10 +163,9 @@ objectTypes:
         type: number
         description: Total price
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency (ISO 4217)
-      status:
+      reservation_status:
         type: string
         description: Lifecycle status
         enum: [held, confirmed, paid, cancelled, completed]
@@ -184,6 +186,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Claim
+    parent: Thing
     label: Claim
     labels: [claim, travel]
     ui:
@@ -222,8 +225,7 @@ objectTypes:
         title: Amount received
         description: Amount paid out so far
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency (ISO 4217)
       status:
         type: string
@@ -322,3 +324,13 @@ relationshipTypes:
     description: Confirmation emails, scans, and claim correspondence.
     sourceTypes: [IdentityDocument, Trip, Booking, Claim]
     targetTypes: [Note, File]
+
+migrations:
+  from_version: "1.2.0"
+  property_renames:
+    - type_name: Booking
+      from: reference
+      to: reservation_id
+    - type_name: Booking
+      from: status
+      to: reservation_status

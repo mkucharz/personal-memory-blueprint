@@ -1,5 +1,5 @@
 name: pm-shopping
-version: "1.1.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -16,6 +16,7 @@ description: >
 
 objectTypes:
   - name: PurchaseIdea
+    parent: Demand
     label: Purchase Idea
     labels: [shopping, wishlist]
     ui:
@@ -35,7 +36,7 @@ objectTypes:
     boardEnabled: true
     allowedStatuses: [idea, ready, in_progress, review, revision, blocked, waiting_for_deal, decided, bought, dropped]
     properties:
-      title:
+      name:
         type: string
         description: Short name of the need (e.g. "Webcam for the Mac mini")
       category:
@@ -73,8 +74,7 @@ objectTypes:
         title: Target price
         description: Price at which to buy without further thought (for waiting_for_deal)
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency of the budget (ISO 4217)
       priority:
         type: string
@@ -113,6 +113,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: ProductOption
+    parent: Offer
     label: Product Option
     labels: [shopping, comparison]
     ui:
@@ -137,18 +138,16 @@ objectTypes:
       price:
         type: number
         description: Lowest sensible price found (gross, new unless condition says otherwise)
-      currency:
-        type: string
-        format: currency
+      price_currency:
+        type: currency
       condition:
         type: string
         enum: [new, refurbished, used, open_box]
       shop:
         type: string
         description: Where that price is (Allegro, x-kom, Apple, Amazon.pl)
-      product_url:
-        type: string
-        format: uri
+      url:
+        type: url
         title: Product URL
       price_checked_on:
         type: date
@@ -221,6 +220,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Preference
+    parent: Intangible
     label: Preference
     labels: [shopping, profile]
     ui:
@@ -234,7 +234,7 @@ objectTypes:
       explains a decision; cite the source. Retire it (status=retired)
       instead of deleting it when it stops being true.
     properties:
-      statement:
+      name:
         type: string
         description: The preference in one sentence, as the user would say it
       kind:
@@ -271,6 +271,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Purchase
+    parent: Order
     label: Purchase
     labels: [shopping, order]
     ui:
@@ -283,7 +284,7 @@ objectTypes:
       order from X?", "is there a return window still open?". Put each line in
       `lines` (one per row: qty × name — unit price). Physical goods are also
       Items linked with `purchase_of`; food and services are Purchases only.
-      Returns, exchanges and complaints update `status` and link a pm-travel
+      Returns, exchanges and complaints update `order_status` and link a pm-travel
       Claim when one is filed.
     properties:
       name:
@@ -295,21 +296,20 @@ objectTypes:
       seller:
         type: string
         description: Seller on a marketplace (Allegro seller login), if different from the shop
-      order_ref:
+      order_number:
         type: string
         title: Order number
-      ordered_on:
+      order_date:
         type: date
         title: Ordered on
       delivered_on:
         type: date
         title: Delivered on
-      total:
+      total_amount:
         type: number
         description: Amount paid, gross, incl. delivery
       currency:
-        type: string
-        format: currency
+        type: currency
       payment_method:
         type: string
         title: Payment method
@@ -322,7 +322,7 @@ objectTypes:
         type: string
         widget: textarea
         description: "One line per product: qty × name — unit price"
-      status:
+      order_status:
         type: string
         enum: [ordered, paid, shipped, delivered, returned, partially_returned, exchanged, complaint, cancelled]
       return_by:
@@ -446,3 +446,31 @@ relationshipTypes:
     description: A complaint or return claim about this order (pm-travel Claim).
     sourceType: Purchase
     targetType: Claim
+
+migrations:
+  from_version: "1.1.0"
+  property_renames:
+    - type_name: PurchaseIdea
+      from: title
+      to: name
+    - type_name: ProductOption
+      from: currency
+      to: price_currency
+    - type_name: ProductOption
+      from: product_url
+      to: url
+    - type_name: Preference
+      from: statement
+      to: name
+    - type_name: Purchase
+      from: order_ref
+      to: order_number
+    - type_name: Purchase
+      from: ordered_on
+      to: order_date
+    - type_name: Purchase
+      from: total
+      to: total_amount
+    - type_name: Purchase
+      from: status
+      to: order_status

@@ -1,5 +1,5 @@
 name: pm-assets
-version: "1.1.0"
+version: "2.0.0"
 author: memory
 repositoryUrl: https://github.com/mkucharz/personal-memory-blueprint
 description: >
@@ -11,6 +11,7 @@ description: >
 
 objectTypes:
   - name: Vehicle
+    parent: Product
     label: Vehicle
     labels: [vehicle, asset]
     ui:
@@ -28,7 +29,7 @@ objectTypes:
         title: Kind
         description: What sort of vehicle
         enum: [car, van, camper, motorcycle, trailer, other]
-      make:
+      brand_name:
         type: string
         description: Manufacturer
       model:
@@ -85,6 +86,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Property
+    parent: Place
     label: Property
     labels: [property, asset]
     ui:
@@ -134,6 +136,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: InsurancePolicy
+    parent: Thing
     label: Insurance Policy
     labels: [insurance]
     ui:
@@ -172,8 +175,7 @@ objectTypes:
         type: number
         description: Premium per payment period
       currency:
-        type: string
-        format: currency
+        type: currency
         description: Currency of premium (ISO 4217)
       payment_frequency:
         type: string
@@ -197,6 +199,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Domain
+    parent: Thing
     label: Domain
     labels: [domain, digital]
     ui:
@@ -246,6 +249,7 @@ objectTypes:
         enum: [confirmed, from_source, unverified]
 
   - name: Server
+    parent: Device
     label: Server
     labels: [server, digital]
     ui:
@@ -368,3 +372,10 @@ relationshipTypes:
     description: Provenance for asset facts.
     sourceTypes: [Vehicle, Property, InsurancePolicy, Domain, Server]
     targetTypes: [Note, File]
+
+migrations:
+  from_version: "1.1.0"
+  property_renames:
+    - type_name: Vehicle
+      from: make
+      to: brand_name

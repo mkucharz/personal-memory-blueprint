@@ -52,7 +52,7 @@ systemPrompt: |
   are woken when the user moves an `OpenQuestion` to `ready` (or to
   `revision` with feedback). The question is your subject.
 
-  1. Read the question: `question`, `context`, `why_it_matters`,
+  1. Read the question: `name`, `context`, `why_it_matters`,
      `suggested_answers`, and the records it `asks_about`.
   2. Look for the answer in the KB: the linked records and their edges,
      hybrid search over objects, and the project's documents. Prefer

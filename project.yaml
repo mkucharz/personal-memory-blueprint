@@ -1,5 +1,5 @@
 name: personal-memory
-version: "4.10.0"
+version: "5.0.0"
 author: memory
 description: >
   A personal AI agent's long-term knowledge graph over a person's life —
@@ -31,6 +31,12 @@ projectInfo: |
   PurchaseIdea, ProductOption, Preference, Purchase (shopping — what to buy, the
   options compared, the user's buying rules, every online order); Game (media — games owned or wished for,
   who plays them on the shared console).
+
+  Types align with Memory's built-in schema.org catalog where a matching
+  catalog parent exists (37 of 39 blueprint types; Invoice and
+  FinancialTransaction stay root). The catalog owns the generic loan kinds
+  (MortgageLoan, ConsumerLoan, AutoLoan, StudentLoan, BusinessLoan,
+  LineOfCredit) under LoanOrCredit; Loan remains the blueprint's rich debt type.
 
   Every due date lives on an Obligation linked from its subject with
   `has_obligation`. The obligations-watcher turns upcoming obligations into
